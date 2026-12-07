@@ -126,6 +126,12 @@ def load_token() -> str:
         tok = clean_token(raw)
         if tok and ":" in tok:
             return tok
+    # 3) последний шанс: любая переменная, значение которой выглядит как токен Telegram (напр. имя «bot_kfc»)
+    for k, v in os.environ.items():
+        m = _TOKEN_RE.fullmatch((v or "").strip().strip('"').strip("'").strip())
+        if m:
+            logger.warning("Токен найден в переменной %r — лучше переименовать её в BOT_TOKEN.", k)
+            return m.group(0)
     token_file = BASE_DIR / "token.txt"  # только для локального запуска
     if token_file.exists():
         lines = token_file.read_text(encoding="utf-8-sig").strip().splitlines()
